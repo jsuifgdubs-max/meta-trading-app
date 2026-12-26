@@ -1,44 +1,53 @@
 
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>META TRADING</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>META TRADING AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090912;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px;background:#11111d;border-bottom:1px solid #28283d}
-.logo{font-size:26px;font-weight:bold;letter-spacing:4px}
+body{margin:0;background:#080811;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;background:#121222;padding:25px;border-bottom:1px solid #383050}
+.logo{font-size:28px;font-weight:bold;letter-spacing:3px}
 .logo span{color:#a78bfa}
-main{padding:20px;max-width:480px;margin:auto}
-.card{background:#151522;border:1px solid #292941;border-radius:16px;padding:20px;margin-bottom:18px}
-label{display:block;color:#aaa;margin:15px 0 8px}
-select,button{width:100%;padding:15px;border-radius:10px;font-size:16px}
-select{background:#202033;color:white;border:1px solid #393953}
-button{border:0;background:#8b5cf6;color:white;font-weight:bold;margin-top:20px}
+main{max-width:500px;margin:auto;padding:18px}
+.card{background:#151522;border:1px solid #38304e;border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;color:#aaa;margin:14px 0 8px}
+select,input{width:100%;padding:14px;background:#202033;color:white;border:1px solid #45405c;border-radius:10px;font-size:16px}
+button{width:100%;padding:16px;background:#8b5cf6;color:white;border:0;border-radius:10px;font-size:17px;font-weight:bold;margin-top:20px}
 button:active{opacity:.8}
-.result{text-align:center;padding:25px;background:#10101b;border-radius:12px}
-.signal{font-size:32px;font-weight:bold;margin:15px}
-.note{font-size:12px;color:#aaa;text-align:center;line-height:1.6}
+.signal{text-align:center;padding:25px}
+.signal h2{font-size:32px}
+.green{color:#35e69a}
+.red{color:#ff5577}
+.yellow{color:#ffd36b}
+.ind{display:flex;justify-content:space-between;border-bottom:1px solid #29293b;padding:12px 0;font-size:13px}
+.ind span{color:#bca5ff}
+.small{font-size:12px;color:#999;line-height:1.6}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">META <span>TRADING</span></div>
-<p>AI MARKET ANALYSIS</p>
+<div class="logo">META <span>TRADING AI</span></div>
+<p>ADVANCED MARKET ANALYSIS</p>
 </header>
+
 <main>
+
 <div class="card">
 <label>Trading Asset</label>
 <select id="asset">
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>USD/JPY</option>
+<option>EUR/GBP</option>
+<option>XAU/USD</option>
+<option>BTC/USD</option>
 <option>EUR/USD OTC</option>
 <option>GBP/USD OTC</option>
 <option>USD/JPY OTC</option>
-<option>EUR/GBP OTC</option>
-<option>Gold XAU/USD</option>
-<option>BTC/USD</option>
 </select>
 
 <label>Timeframe</label>
@@ -55,28 +64,192 @@ button:active{opacity:.8}
 <option>5 Minutes</option>
 </select>
 
-<button onclick="signal()">NEW SIGNAL</button>
+<label>Market Data API</label>
+<input id="api" type="password" placeholder="API key">
+
+<button onclick="analyze()">NEW AI SIGNAL</button>
+<div id="status" class="small">AI Engine Ready</div>
 </div>
 
-<div class="card result">
-<div>MARKET SIGNAL</div>
-<div id="out" class="signal">WAITING</div>
-<div id="details">Press New Signal to start</div>
+<div class="card signal">
+<div>AI MARKET SIGNAL</div>
+<h2 id="out" class="yellow">WAITING</h2>
+<div id="details">Connect market data to analyze</div>
+<p id="confidence"></p>
 </div>
 
-<p class="note">
-META TRADING AI<br>
-Signals are experimental. No guaranteed profits.<br>
-OTC prices require a compatible live data source.
-</p>
+<div class="card">
+<h3>TECHNICAL INDICATORS</h3>
+<div id="inds">
+<div class="ind">RSI <span>--</span></div>
+<div class="ind">MACD <span>--</span></div>
+<div class="ind">ADX <span>--</span></div>
+<div class="ind">EMA 9/21/50 <span>--</span></div>
+<div class="ind">Bollinger Bands <span>--</span></div>
+<div class="ind">Stochastic <span>--</span></div>
+<div class="ind">ATR <span>--</span></div>
+<div class="ind">Support/Resistance <span>--</span></div>
+</div>
+</div>
+
+<div class="card small">
+AI ENGINE: Experimental technical analysis.<br>
+Signal agreement is not win probability.<br>
+OTC data requires a compatible provider.<br>
+No guaranteed profits.
+</div>
+
 </main>
 
 <script>
-function signal(){
-document.getElementById("out").textContent="WAITING";
-document.getElementById("details").textContent=
-"Real market data and analysis engine are not connected yet.";
+function ema(a,n){
+ let k=2/(n+1),r=a[0];
+ for(let i=1;i<a.length;i++)r=a[i]*k+r*(1-k);
+ return r;
+}
+
+function rsi(a,n=14){
+ let g=0,l=0;
+ for(let i=a.length-n;i<a.length;i++){
+ let d=a[i]-a[i-1];
+ if(d>0)g+=d;else l-=d;
+ }
+ return l===0?100:100-100/(1+(g/n)/(l/n));
+}
+
+function macd(a){
+ return ema(a,12)-ema(a,26);
+}
+
+function bb(a,n=20){
+ let s=a.slice(-n);
+ let m=s.reduce((x,y)=>x+y,0)/n;
+ let sd=Math.sqrt(s.reduce((x,y)=>x+(y-m)**2,0)/n);
+ return {m,up:m+2*sd,lo:m-2*sd};
+}
+
+function stochastic(c,h,l,n=14){
+ let hi=Math.max(...h.slice(-n));
+ let lo=Math.min(...l.slice(-n));
+ return hi===lo?50:100*(c.at(-1)-lo)/(hi-lo);
+}
+
+function atr(h,l,c,n=14){
+ let tr=[];
+ for(let i=1;i<h.length;i++){
+ tr.push(Math.max(h[i]-l[i],
+ Math.abs(h[i]-c[i-1]),
+ Math.abs(l[i]-c[i-1])));
+ }
+ return tr.slice(-n).reduce((x,y)=>x+y,0)/n;
+}
+
+function adx(h,l,c,n=14){
+ let p=0,m=0,tr=0;
+ for(let i=h.length-n;i<h.length;i++){
+ let u=h[i]-h[i-1],d=l[i-1]-l[i];
+ if(u>d&&u>0)p+=u;
+ if(d>u&&d>0)m+=d;
+ tr+=Math.max(h[i]-l[i],
+ Math.abs(h[i]-c[i-1]),
+ Math.abs(l[i]-c[i-1]));
+ }
+ let pd=100*p/(tr||1),md=100*m/(tr||1);
+ return 100*Math.abs(pd-md)/(pd+md||1);
+}
+
+function row(n,v){
+ return `<div class="ind">${n}<span>${v}</span></div>`;
+}
+
+async function analyze(){
+ let key=document.getElementById("api").value.trim();
+ if(!key){
+ document.getElementById("status").innerText="Enter API key first";
+ return;
+ }
+
+ let asset=document.getElementById("asset").value;
+ let tf=document.getElementById("tf").value==="M1"?"1min":"5min";
+
+ if(asset.includes("OTC")){
+ document.getElementById("status").innerText=
+ "OTC data is not available through this standard feed.";
+ document.getElementById("out").innerText="NO DATA";
+ return;
+ }
+
+ document.getElementById("status").innerText="Loading market data...";
+ document.getElementById("out").innerText="ANALYZING";
+
+ try{
+ let symbol=asset;
+ let url="https://api.twelvedata.com/time_series?symbol="+
+ encodeURIComponent(symbol)+"&interval="+tf+
+ "&outputsize=100&apikey="+encodeURIComponent(key);
+
+ let res=await fetch(url);
+ let data=await res.json();
+ if(!data.values)throw Error(data.message||"Data unavailable");
+
+ let b=data.values.reverse();
+ let c=b.map(x=>+x.close);
+ let h=b.map(x=>+x.high);
+ let l=b.map(x=>+x.low);
+
+ let R=rsi(c),M=macd(c);
+ let E9=ema(c,9),E21=ema(c,21),E50=ema(c,50);
+ let A=adx(h,l,c),B=bb(c);
+ let S=stochastic(c,h,l),T=atr(h,l,c);
+ let sup=Math.min(...l.slice(-20));
+ let resi=Math.max(...h.slice(-20));
+
+ let up=0,down=0;
+ if(E9>E21)up++;else down++;
+ if(E21>E50)up++;else down++;
+ if(M>0)up++;else down++;
+ if(R>50)up++;else down++;
+ if(A>20){if(E9>E21)up++;else down++;}
+ if(S<20)up++;else if(S>80)down++;
+ if(c.at(-1)>B.m)up++;else down++;
+
+ let score=Math.round(Math.max(up,down)/(up+down)*100);
+ let signal="WAIT";
+ let cls="yellow";
+
+ if(score>=70){
+ signal=up>down?"UP / CALL":"DOWN / PUT";
+ cls=up>down?"green":"red";
+ }
+
+ document.getElementById("out").innerText=signal;
+ document.getElementById("out").className=cls;
+ document.getElementById("details").innerText=
+ "Price: "+c.at(-1)+" | ADX: "+A.toFixed(2);
+ document.getElementById("confidence").innerText=
+ "Indicator agreement: "+score+"% (not win probability)";
+
+ document.getElementById("inds").innerHTML=
+ row("RSI",R.toFixed(2))+
+ row("MACD",M.toFixed(6))+
+ row("ADX",A.toFixed(2))+
+ row("EMA 9/21/50",E9.toFixed(5)+" / "+E21.toFixed(5)+" / "+E50.toFixed(5))+
+ row("Bollinger",B.lo.toFixed(5)+" - "+B.up.toFixed(5))+
+ row("Stochastic",S.toFixed(2))+
+ row("ATR",T.toFixed(6))+
+ row("Support / Resistance",sup.toFixed(5)+" / "+resi.toFixed(5));
+
+ document.getElementById("status").innerText=
+ "Market data: "+b.at(-1).datetime;
+
+ }catch(e){
+ document.getElementById("out").innerText="ERROR";
+ document.getElementById("out").className="red";
+ document.getElementById("details").innerText=e.message;
+ document.getElementById("status").innerText="Connection failed";
+ }
 }
 </script>
+
 </body>
 </html>
